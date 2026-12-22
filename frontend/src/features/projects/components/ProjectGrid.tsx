@@ -1,7 +1,11 @@
 
-import { Grid } from '@mui/material';
+import { Box, useMediaQuery } from '@mui/material';
 
 import ProjectCard from './ProjectCard';
+
+import DashboardPagination from '../../dashboard/components/shared/shared/DashboardPagination';
+import useDashboardPagination from '../../dashboard/hooks/useDashboardPagination';
+
 import type { ProjectItem } from '../types/project';
 
 type ProjectGridProps = {
@@ -9,17 +13,69 @@ type ProjectGridProps = {
 };
 
 export default function ProjectGrid({ projects }: ProjectGridProps) {
+  const isDesktop = useMediaQuery('(min-width: 1025px)');
+
+  const isTablet = useMediaQuery(
+    '(min-width: 600px) and (max-width: 1024.95px)',
+  );
+
+  const projectsPerPage = isDesktop ? 3 : isTablet ? 4 : 1;
+
+  const {
+    currentPage,
+    totalPages,
+    visibleItems,
+    emptySlots,
+    handlePrevious,
+    handleNext,
+  } = useDashboardPagination({
+    items: projects,
+    itemsPerPage: projectsPerPage,
+  });
+
   return (
-    <Grid container spacing={2} sx={{ boxSizing:'border-box',
-        p:2}}  >
-      {projects.map((project) => (
-        <Grid
-          key={project.id}
-          size={{ xs: 12, sm: 6, lg: 4 }}
-        >
-          <ProjectCard project={project} />
-        </Grid>
-      ))}
-    </Grid>
+    <Box sx={{ p: 2 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, minmax(0, 1fr))',
+          },
+          '@media (min-width: 1025px)': {
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          },
+          gap: 2,
+          alignItems: 'stretch',
+        }}
+      >
+        {visibleItems.map((project) => (
+          <Box key={project.id} sx={{ minWidth: 0 }}>
+            <ProjectCard project={project} />
+          </Box>
+        ))}
+
+        {Array.from({ length: emptySlots }).map((_, index) => (
+          <Box
+            key={`empty-${currentPage}-${index}`}
+            sx={{
+              minWidth: 0,
+              visibility: 'hidden',
+              pointerEvents: 'none',
+            }}
+            aria-hidden="true"
+          >
+            <ProjectCard project={projects[0]} />
+          </Box>
+        ))}
+      </Box>
+
+      <DashboardPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPrevious={handlePrevious}
+        onNext={handleNext}
+      />
+    </Box>
   );
 }
