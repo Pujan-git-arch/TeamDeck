@@ -23,6 +23,7 @@ export const upcomingDeadlinesData: DeadlineItem[] = [
     date: 'Thu 19',
     taskName: 'Mobile App beta build',
   },
+
 ];
 
 export const recentActivitiesData: ActivityItem[] = [
